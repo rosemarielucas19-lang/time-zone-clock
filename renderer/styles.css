@@ -236,8 +236,35 @@ dialog::backdrop {
   cursor: pointer;
 }
 
+.zone-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.zone-city {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zone-country {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .zone-option[aria-selected="true"] {
   background: var(--accent);
+  color: #042132;
+}
+
+.zone-option[aria-selected="true"] .zone-country {
   color: #042132;
 }
 

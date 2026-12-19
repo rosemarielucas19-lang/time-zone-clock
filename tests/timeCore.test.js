@@ -62,3 +62,37 @@ describe("formatZoneTime", () => {
     expect(() => core.formatZoneTime("Mars/Olympus", instant)).toThrow();
   });
 });
+
+describe("country lookup", () => {
+  it("returns the ISO code and English name", () => {
+    expect(core.countryCodeOf("Asia/Tokyo")).toBe("JP");
+    expect(core.countryNameOf("Asia/Tokyo")).toBe("Japan");
+    expect(core.countryNameOf("America/New_York")).toBe("United States");
+  });
+  it("returns null for zones without a country", () => {
+    expect(core.countryNameOf("UTC")).toBeNull();
+    expect(core.countryNameOf("Mars/Olympus")).toBeNull();
+  });
+});
+
+describe("searchZones", () => {
+  const ids = ["Asia/Tokyo", "Asia/Seoul", "Asia/Kolkata", "America/New_York", "America/Chicago", "Europe/Paris", "UTC"];
+
+  it("returns everything for an empty query", () => {
+    expect(core.searchZones("", ids)).toEqual(ids);
+    expect(core.searchZones("   ", ids)).toEqual(ids);
+  });
+  it("matches a city name", () => {
+    expect(core.searchZones("tokyo", ids)).toEqual(["Asia/Tokyo"]);
+  });
+  it("matches a country name and lists its cities", () => {
+    expect(core.searchZones("japan", ids)).toEqual(["Asia/Tokyo"]);
+    expect(core.searchZones("united states", ids)).toEqual(["America/New_York", "America/Chicago"]);
+  });
+  it("matches a region path", () => {
+    expect(core.searchZones("asia", ids)).toEqual(["Asia/Tokyo", "Asia/Seoul", "Asia/Kolkata"]);
+  });
+  it("is case-insensitive and ignores spacing in the path", () => {
+    expect(core.searchZones("NEW YORK", ids)).toEqual(["America/New_York"]);
+  });
+});

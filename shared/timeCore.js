@@ -10,6 +10,41 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const MAX_ZONES = 20;
+
+  // Zone id -> ISO country code. Loaded from zoneCountries.js (Node) or the page global.
+  const ZONE_COUNTRIES =
+    typeof module === "object" && module.exports
+      ? require("./zoneCountries.js")
+      : (typeof globalThis !== "undefined" ? globalThis : this).ZoneCountries || {};
+  const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+
+  // "JP" for "Asia/Tokyo"; null for zones with no country (UTC, Etc/*).
+  function countryCodeOf(id) {
+    return Object.prototype.hasOwnProperty.call(ZONE_COUNTRIES, id) ? ZONE_COUNTRIES[id] : null;
+  }
+
+  // "Japan" for "Asia/Tokyo"; null if the zone has no country.
+  function countryNameOf(id) {
+    const code = countryCodeOf(id);
+    if (!code) return null;
+    try {
+      return regionNames.of(code);
+    } catch (_err) {
+      return code;
+    }
+  }
+
+  // Filters zone ids by a text query. Matches the zone path ("asia tokyo")
+  // or the country name ("japan"), case-insensitively. Empty query returns all.
+  function searchZones(query, ids) {
+    const q = String(query || "").trim().toLowerCase();
+    if (q === "") return ids.slice();
+    return ids.filter((id) => {
+      const path = id.replace(/[_/]/g, " ").toLowerCase();
+      const country = (countryNameOf(id) || "").toLowerCase();
+      return path.includes(q) || country.includes(q);
+    });
+  }
   const DATA_VERSION = 1;
 
   // True if the runtime knows this IANA time zone id (e.g. "Asia/Tokyo").
@@ -83,5 +118,8 @@
     labelFor,
     localZoneId,
     formatZoneTime,
+    countryCodeOf,
+    countryNameOf,
+    searchZones,
   };
 });

@@ -26,7 +26,7 @@
   <dialog id="add-dialog" aria-labelledby="add-title">
     <form method="dialog" class="dialog-form" id="add-form">
       <h2 id="add-title">Add a time zone</h2>
-      <input id="zone-search" type="search" placeholder="Type a city or region, e.g. Tokyo" autocomplete="off" aria-controls="zone-list" />
+      <input id="zone-search" type="search" placeholder="City, region or country, e.g. Tokyo or Japan" autocomplete="off" aria-controls="zone-list" />
       <ul id="zone-list" class="zone-list" role="listbox" aria-label="Time zones"></ul>
       <p id="dialog-error" class="dialog-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -36,6 +36,7 @@
   </dialog>
 
   <!-- Classic scripts, loaded in order. Shared logic first. -->
+  <script src="../shared/zoneCountries.js"></script>
   <script src="../shared/timeCore.js"></script>
   <script src="zoneStore.js"></script>
   <script src="clockView.js"></script>

@@ -20,18 +20,10 @@ var AddZoneDialog = (function () {
       errorEl.hidden = !msg;
     }
 
-    function matches(id, query) {
-      const haystack = id.replace(/[_/]/g, " ").toLowerCase();
-      return haystack.includes(query);
-    }
-
     function filter() {
-      const query = input.value.trim().toLowerCase();
       const added = new Set(getAddedIds());
-      results = allZones
-        .filter((id) => !added.has(id))
-        .filter((id) => query === "" || matches(id, query))
-        .slice(0, MAX_RESULTS);
+      const available = allZones.filter((id) => !added.has(id));
+      results = TimeCore.searchZones(input.value, available).slice(0, MAX_RESULTS);
       activeIndex = results.length > 0 ? 0 : -1;
       renderList();
     }
@@ -51,7 +43,19 @@ var AddZoneDialog = (function () {
         li.id = `zone-opt-${i}`;
         li.setAttribute("role", "option");
         li.className = "zone-option";
-        li.textContent = id.replace(/_/g, " ");
+        // City or region on the left, country on the right (when known).
+        const city = document.createElement("span");
+        city.className = "zone-city";
+        city.textContent = TimeCore.labelFor(id);
+        li.appendChild(city);
+        const country = TimeCore.countryNameOf(id);
+        if (country) {
+          const c = document.createElement("span");
+          c.className = "zone-country";
+          c.textContent = country;
+          li.appendChild(c);
+        }
+        li.title = id.replace(/_/g, " ");
         li.setAttribute("aria-selected", i === activeIndex ? "true" : "false");
         li.addEventListener("mousedown", (e) => e.preventDefault());
         li.addEventListener("click", () => choose(i));
