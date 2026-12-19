@@ -218,3 +218,27 @@ The main process validates the payload again before writing. It does not trust t
 **Open items for this workflow**
 - Releases are built on the VPS with Wine. To publish: `GH_TOKEN="$(gh auth token)" npx electron-builder --win nsis --x64 --publish always`. If the metadata or blockmap upload fails, upload those files to the release manually.
 - Without a code-signing certificate, Windows SmartScreen shows a warning on first run. Signing needs a paid certificate.
+
+## 14. Version 1.1.0: desktop widget
+
+**Requirements changed**
+- The app is a desktop widget, like the Windows 7 desktop gadgets, not a normal window.
+- Clocks are stacked vertically, one per row.
+- Installer size reduced: only the English language files are packaged.
+
+**What changed**
+- The window has no title bar. The header is the drag handle, and it has + (add) and × (close, which quits the app).
+- The window is always on top and has no taskbar button.
+- The window is translucent with rounded corners.
+- Position and size are saved in `window.json` and restored on the next start. If the saved position is off-screen, the default position is used.
+- Only one copy of the widget runs. A second launch brings the first one to the front.
+- The clock list scrolls when it is longer than the window.
+
+**Installer size**
+- 120 MB in 1.0.0; 112 MB in 1.1.0.
+- The English-only setting removed the other language files, but those were small. Most of the size is the Electron engine itself (about 239 MB unpacked, compressed in the installer).
+- Smaller options remain: Tauri, which uses the Windows WebView2 component already on the PC (installer of a few MB), or a native framework. Neither is built yet.
+
+**Not verified**
+- Updating from 1.0.0 to 1.1.0 on a Windows PC.
+- How the frameless, transparent window looks on Windows. Under Linux with a virtual display, the window opened at 260 px wide, always on top, with a transparent background.
