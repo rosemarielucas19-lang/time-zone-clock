@@ -11,6 +11,7 @@
     <header class="topbar">
       <h1>Time Zones</h1>
       <div class="top-actions">
+        <button id="details-btn" type="button" class="icon-btn" title="Show or hide date and UTC offset" aria-label="Show or hide date and UTC offset" aria-pressed="true">i</button>
         <button id="settings-btn" type="button" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
         <button id="help-btn" type="button" class="icon-btn" title="Help" aria-label="Help">?</button>
         <button id="add-btn" type="button" class="icon-btn" title="Add zone" aria-label="Add zone">+</button>
@@ -47,6 +48,14 @@
         <label class="choice"><input type="radio" name="visibility" value="hidden" /> Hidden</label>
         <p class="hint">When hidden, press the shortcut below to show it again.</p>
       </fieldset>
+
+      <div class="setting">
+        <label class="slider-row" for="opacity-range">
+          <span class="setting-title">Transparency</span>
+          <input id="opacity-range" type="range" min="0" max="60" step="1" value="6" />
+          <output id="opacity-value">6%</output>
+        </label>
+      </div>
 
       <div class="setting">
         <span class="setting-title">Show / hide shortcut</span>

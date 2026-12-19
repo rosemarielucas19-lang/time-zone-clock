@@ -30,7 +30,7 @@ body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: rgba(15, 23, 42, 0.94);
+  background: rgba(15, 23, 42, var(--widget-alpha, 0.94));
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
@@ -182,6 +182,29 @@ button:disabled {
 .card-offset {
   color: var(--muted);
   font-size: 12px;
+}
+
+/* Simpler view: only the city and the time. */
+body.hide-details .card-date,
+body.hide-details .card-offset {
+  display: none;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.slider-row input[type="range"] {
+  flex: 1;
+}
+
+.slider-row output {
+  min-width: 36px;
+  text-align: right;
+  color: var(--muted);
 }
 
 .empty {

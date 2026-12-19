@@ -279,3 +279,9 @@ The main process validates the payload again before writing. It does not trust t
 - A tray icon shows and hides the widget, so a hidden widget can always be brought back.
 - Screenshot protection is re-applied every time the window is shown. The help dialog shows whether it is on.
 - Open: screenshot protection could not be tested on Windows from this machine. If the widget still appears in captures while the help dialog says "on", the capture tool ignores the flag, or the Windows version is older than 2004.
+
+## 20. Version 1.7.0: transparency and simple view
+
+- Transparency: a slider in Settings (0–60%) sets how see-through the widget background is. Stored as `opacity` (0.4–1.0, default 0.94). Only the background is affected, not the clock text.
+- Simple view: the **i** button next to ⚙ shows or hides the date and UTC offset on each clock. Stored as `showDetails` (default: shown).
+- Both settings are saved in `settings.json` and applied at startup.

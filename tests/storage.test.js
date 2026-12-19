@@ -104,18 +104,36 @@ describe("window position storage", () => {
 
 describe("settings storage", () => {
   it("returns defaults when nothing is saved", () => {
-    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Shift+W", visible: true });
+    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Shift+W", visible: true, opacity: 0.94, showDetails: true });
   });
   it("saves and reloads hotkey and visibility", () => {
     expect(storage.saveSettings({ hotkey: "Control+Alt+T", visible: false })).toEqual({ ok: true });
-    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Alt+T", visible: false });
+    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Alt+T", visible: false, opacity: 0.94, showDetails: true });
   });
   it("falls back to defaults for invalid saved values", () => {
     fs.writeFileSync(path.join(dir, "settings.json"), JSON.stringify({ hotkey: "bad", visible: "yes" }));
-    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Shift+W", visible: true });
+    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Shift+W", visible: true, opacity: 0.94, showDetails: true });
   });
   it("refuses to save an invalid hotkey and stores the default instead", () => {
     storage.saveSettings({ hotkey: "nope", visible: true });
     expect(storage.loadSettings().hotkey).toBe("Control+Shift+W");
+  });
+});
+
+describe("appearance settings storage", () => {
+  it("defaults to 94% opacity and details shown", () => {
+    const s = storage.loadSettings();
+    expect(s.opacity).toBe(0.94);
+    expect(s.showDetails).toBe(true);
+  });
+  it("saves and reloads opacity and details", () => {
+    storage.saveSettings({ hotkey: "Control+Shift+W", visible: true, opacity: 0.6, showDetails: false });
+    const s = storage.loadSettings();
+    expect(s.opacity).toBe(0.6);
+    expect(s.showDetails).toBe(false);
+  });
+  it("clamps a saved opacity that is out of range", () => {
+    storage.saveSettings({ hotkey: "Control+Shift+W", visible: true, opacity: 0.05, showDetails: true });
+    expect(storage.loadSettings().opacity).toBe(0.4);
   });
 });

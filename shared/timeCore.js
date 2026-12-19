@@ -126,7 +126,22 @@
     return mods.size === parts.length && parts.every((m) => MODIFIERS.includes(m));
   }
 
+  // Background opacity of the widget: 1 = solid, 0.4 = quite see-through.
+  const OPACITY_MIN = 0.4;
+  const OPACITY_MAX = 1;
+  const DEFAULT_OPACITY = 0.94;
+
+  function clampOpacity(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return DEFAULT_OPACITY;
+    return Math.min(OPACITY_MAX, Math.max(OPACITY_MIN, n));
+  }
+
   return {
+    OPACITY_MIN,
+    OPACITY_MAX,
+    DEFAULT_OPACITY,
+    clampOpacity,
     DEFAULT_HOTKEY,
     isValidHotkey,
     MAX_ZONES,

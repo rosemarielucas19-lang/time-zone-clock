@@ -170,8 +170,17 @@ if (!gotLock) {
     ipcMain.handle("settings:get", () => ({
       hotkey: settings.hotkey,
       visible: settings.visible,
+      opacity: settings.opacity,
+      showDetails: settings.showDetails,
       defaultHotkey: core.DEFAULT_HOTKEY,
     }));
+    // Appearance: { opacity?, showDetails? }. Values are checked before saving.
+    ipcMain.handle("settings:update", (_event, patch) => {
+      if (patch && "opacity" in patch) settings.opacity = core.clampOpacity(patch.opacity);
+      if (patch && typeof patch.showDetails === "boolean") settings.showDetails = patch.showDetails;
+      storage.saveSettings(settings);
+      return { ok: true, opacity: settings.opacity, showDetails: settings.showDetails };
+    });
     ipcMain.handle("settings:setVisible", (_event, visible) => {
       if (visible) showWidget();
       else hideWidget();

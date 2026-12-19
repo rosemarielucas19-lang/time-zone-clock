@@ -123,7 +123,12 @@ function createStorage(dir, log) {
   const SETTINGS_FILE = "settings.json";
 
   function defaultSettings() {
-    return { hotkey: core.DEFAULT_HOTKEY, visible: true };
+    return {
+      hotkey: core.DEFAULT_HOTKEY,
+      visible: true,
+      opacity: core.DEFAULT_OPACITY,
+      showDetails: true,
+    };
   }
 
   function loadSettings() {
@@ -132,6 +137,8 @@ function createStorage(dir, log) {
       return {
         hotkey: core.isValidHotkey(s.hotkey) ? s.hotkey : core.DEFAULT_HOTKEY,
         visible: typeof s.visible === "boolean" ? s.visible : true,
+        opacity: core.clampOpacity(s.opacity === undefined ? core.DEFAULT_OPACITY : s.opacity),
+        showDetails: typeof s.showDetails === "boolean" ? s.showDetails : true,
       };
     } catch (_err) {
       return defaultSettings();
@@ -142,6 +149,8 @@ function createStorage(dir, log) {
     const clean = {
       hotkey: core.isValidHotkey(settings && settings.hotkey) ? settings.hotkey : core.DEFAULT_HOTKEY,
       visible: !!(settings && settings.visible),
+      opacity: core.clampOpacity(settings && settings.opacity),
+      showDetails: !(settings && settings.showDetails === false),
     };
     try {
       fs.mkdirSync(dir, { recursive: true });

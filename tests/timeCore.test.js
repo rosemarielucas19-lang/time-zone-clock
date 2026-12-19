@@ -115,3 +115,13 @@ describe("isValidHotkey", () => {
     expect(core.isValidHotkey(null)).toBe(false);
   });
 });
+
+describe("clampOpacity", () => {
+  it("keeps values within 0.4 to 1 and defaults bad input", () => {
+    expect(core.clampOpacity(0.7)).toBe(0.7);
+    expect(core.clampOpacity(0.1)).toBe(0.4);
+    expect(core.clampOpacity(3)).toBe(1);
+    expect(core.clampOpacity("abc")).toBe(core.DEFAULT_OPACITY);
+    expect(core.clampOpacity(undefined)).toBe(0.94);
+  });
+});

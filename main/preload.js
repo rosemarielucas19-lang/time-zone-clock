@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld("api", {
   dragEnd: () => ipcRenderer.send("drag:end"),
   getSettings: () => ipcRenderer.invoke("settings:get"),
   setVisible: (visible) => ipcRenderer.invoke("settings:setVisible", visible),
+  updateSettings: (patch) => ipcRenderer.invoke("settings:update", patch),
   setHotkey: (acc) => ipcRenderer.invoke("settings:setHotkey", acc),
   suspendHotkey: () => ipcRenderer.invoke("hotkey:suspend"),
   resumeHotkey: () => ipcRenderer.invoke("hotkey:resume"),

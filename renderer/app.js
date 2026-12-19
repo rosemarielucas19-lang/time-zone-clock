@@ -23,6 +23,44 @@
   const hotkeyHint = document.getElementById("hotkey-hint");
   const settingsMsg = document.getElementById("settings-msg");
 
+  // Appearance: transparency slider and the button that shows or hides the date and UTC offset.
+  function setupAppearance() {
+    const detailsBtn = document.getElementById("details-btn");
+    const range = document.getElementById("opacity-range");
+    const out = document.getElementById("opacity-value");
+    let current = { opacity: 0.94, showDetails: true };
+
+    // Applies settings to the page: CSS variable for transparency, a class for details.
+    function apply(s) {
+      current = { opacity: s.opacity, showDetails: s.showDetails };
+      document.documentElement.style.setProperty("--widget-alpha", String(s.opacity));
+      document.body.classList.toggle("hide-details", !s.showDetails);
+      detailsBtn.setAttribute("aria-pressed", String(s.showDetails));
+      range.value = String(Math.round((1 - s.opacity) * 100));
+      out.textContent = `${range.value}%`;
+    }
+
+    detailsBtn.addEventListener("click", async () => {
+      const res = await window.api.updateSettings({ showDetails: !current.showDetails });
+      apply({ ...current, showDetails: res.showDetails });
+    });
+
+    // Live preview while dragging; the value is saved when the slider is released.
+    range.addEventListener("input", () => {
+      const opacity = 1 - Number(range.value) / 100;
+      out.textContent = `${range.value}%`;
+      document.documentElement.style.setProperty("--widget-alpha", String(opacity));
+    });
+    range.addEventListener("change", async () => {
+      const res = await window.api.updateSettings({ opacity: 1 - Number(range.value) / 100 });
+      apply({ ...current, opacity: res.opacity });
+    });
+
+    return {
+      load: async () => apply(await window.api.getSettings()),
+    };
+  }
+
   // Settings: show/hidden, and the show/hide shortcut (user can record a new one).
   function setupSettings() {
     let defaultHotkey = "Control+Shift+W";
@@ -292,6 +330,7 @@
     });
 
     setupSettings();
+    await setupAppearance().load();
     setupDrag();
     setupCardReorder(store);
     startTicker(view);
