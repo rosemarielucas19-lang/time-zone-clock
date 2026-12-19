@@ -1,0 +1,58 @@
+{
+  "name": "time-zone-clock",
+  "version": "1.0.0",
+  "description": "Desktop clock showing the current time in several time zones.",
+  "main": "main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "vitest run",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.example.timezoneclock",
+    "productName": "Time Zone Clock",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main/**/*",
+      "renderer/**/*",
+      "shared/**/*",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "rosemarielucas19-lang",
+        "repo": "time-zone-clock",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

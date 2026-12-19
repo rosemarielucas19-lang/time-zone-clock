@@ -1,0 +1,64 @@
+import { describe, it, expect } from "vitest";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const core = require("../shared/timeCore.js");
+
+describe("isValidZone", () => {
+  it("accepts IANA ids", () => {
+    expect(core.isValidZone("Asia/Tokyo")).toBe(true);
+    expect(core.isValidZone("America/New_York")).toBe(true);
+  });
+  it("rejects unknown or non-string ids", () => {
+    expect(core.isValidZone("Mars/Olympus")).toBe(false);
+    expect(core.isValidZone("")).toBe(false);
+    expect(core.isValidZone(undefined)).toBe(false);
+    expect(core.isValidZone(42)).toBe(false);
+  });
+});
+
+describe("labelFor", () => {
+  it("turns the last segment into a readable label", () => {
+    expect(core.labelFor("America/New_York")).toBe("New York");
+    expect(core.labelFor("America/Argentina/Buenos_Aires")).toBe("Buenos Aires");
+    expect(core.labelFor("UTC")).toBe("UTC");
+  });
+});
+
+describe("formatZoneTime", () => {
+  // 2026-07-01 12:00:00 UTC
+  const instant = new Date(Date.UTC(2026, 6, 1, 12, 0, 0));
+
+  it("formats 24-hour time in the zone", () => {
+    expect(core.formatZoneTime("Asia/Tokyo", instant).time).toBe("21:00:00");
+    expect(core.formatZoneTime("UTC", instant).time).toBe("12:00:00");
+  });
+
+  it("shows midnight as 00, not 24", () => {
+    const midnightUtc = new Date(Date.UTC(2026, 6, 1, 0, 0, 0));
+    expect(core.formatZoneTime("UTC", midnightUtc).time).toBe("00:00:00");
+  });
+
+  it("reports the offset with a UTC prefix", () => {
+    expect(core.formatZoneTime("Asia/Tokyo", instant).offset).toBe("UTC+09:00");
+    expect(core.formatZoneTime("UTC", instant).offset).toBe("UTC+00:00");
+  });
+
+  it("handles DST: New York moves from UTC-04:00 to UTC-05:00 in winter", () => {
+    const summer = core.formatZoneTime("America/New_York", new Date(Date.UTC(2026, 6, 1, 12)));
+    const winter = core.formatZoneTime("America/New_York", new Date(Date.UTC(2026, 0, 15, 12)));
+    expect(summer.offset).toBe("UTC-04:00");
+    expect(winter.offset).toBe("UTC-05:00");
+  });
+
+  it("switches at the spring-forward boundary (2026-03-08, 07:00 UTC)", () => {
+    const before = core.formatZoneTime("America/New_York", new Date(Date.UTC(2026, 2, 8, 6, 59, 59)));
+    const after = core.formatZoneTime("America/New_York", new Date(Date.UTC(2026, 2, 8, 7, 0, 0)));
+    expect(before.offset).toBe("UTC-05:00");
+    expect(after.offset).toBe("UTC-04:00");
+  });
+
+  it("throws for an invalid zone", () => {
+    expect(() => core.formatZoneTime("Mars/Olympus", instant)).toThrow();
+  });
+});

@@ -1,0 +1,80 @@
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const require = createRequire(import.meta.url);
+const { createStorage, FILE_NAME } = require("../main/storage.js");
+
+let dir;
+let logs;
+let storage;
+
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "tzclock-test-"));
+  logs = [];
+  storage = createStorage(dir, (m) => logs.push(m));
+});
+
+afterEach(() => {
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+describe("storage", () => {
+  it("returns the local zone when no file exists", () => {
+    const { version, zones } = storage.loadZones();
+    expect(version).toBe(1);
+    expect(zones).toHaveLength(1);
+  });
+
+  it("saves and reloads zones", () => {
+    const res = storage.saveZones({
+      version: 1,
+      zones: [{ id: "Asia/Tokyo" }, { id: "Europe/Paris" }],
+    });
+    expect(res).toEqual({ ok: true });
+    expect(storage.loadZones().zones.map((z) => z.id)).toEqual([
+      "Asia/Tokyo",
+      "Europe/Paris",
+    ]);
+    expect(fs.existsSync(path.join(dir, FILE_NAME + ".tmp"))).toBe(false);
+  });
+
+  it("drops invalid and duplicate ids on load and logs them", () => {
+    fs.writeFileSync(
+      path.join(dir, FILE_NAME),
+      JSON.stringify({ version: 1, zones: [{ id: "Asia/Tokyo" }, { id: "Bad/Zone" }, { id: "Asia/Tokyo" }] })
+    );
+    const { zones } = storage.loadZones();
+    expect(zones.map((z) => z.id)).toEqual(["Asia/Tokyo"]);
+    expect(logs.some((l) => l.includes("Bad/Zone"))).toBe(true);
+  });
+
+  it("moves a corrupt file aside and starts fresh", () => {
+    fs.writeFileSync(path.join(dir, FILE_NAME), "{ not json");
+    const { zones } = storage.loadZones();
+    expect(zones).toHaveLength(1);
+    expect(fs.readdirSync(dir).some((f) => f.startsWith("zones.corrupt-"))).toBe(true);
+    expect(fs.existsSync(path.join(dir, FILE_NAME))).toBe(false);
+  });
+
+  it("rejects a malformed save payload", () => {
+    expect(storage.saveZones(null).ok).toBe(false);
+    expect(storage.saveZones({ zones: "nope" }).ok).toBe(false);
+  });
+
+  it("caps saved zones at 20", () => {
+    const ids = Array.from({ length: 25 }, (_, i) => ({ id: `Etc/GMT+${i % 13}` }));
+    // Duplicates collapse to 13 valid ids, so build 25 distinct valid ids instead.
+    const many = ["UTC", "Asia/Tokyo", "Europe/Paris", "Europe/Berlin", "Europe/Rome",
+      "Europe/Madrid", "Europe/Athens", "Europe/Moscow", "Asia/Dubai", "Asia/Kolkata",
+      "Asia/Seoul", "Asia/Shanghai", "Asia/Singapore", "Australia/Sydney", "Pacific/Auckland",
+      "America/Chicago", "America/Denver", "America/Los_Angeles", "America/New_York",
+      "America/Sao_Paulo", "Africa/Cairo", "Africa/Lagos", "Asia/Hong_Kong", "Pacific/Honolulu",
+      "Europe/London"].map((id) => ({ id }));
+    expect(ids.length).toBe(25);
+    storage.saveZones({ version: 1, zones: many });
+    expect(storage.loadZones().zones).toHaveLength(20);
+  });
+});

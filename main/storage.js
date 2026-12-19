@@ -1,0 +1,96 @@
+// Reads and writes zones.json in the app's data folder.
+// Pure Node: no Electron imports, so it can be tested directly.
+const fs = require("fs");
+const path = require("path");
+const core = require("../shared/timeCore.js");
+
+const FILE_NAME = "zones.json";
+
+function createStorage(dir, log) {
+  const logger = log || (() => {});
+  const filePath = path.join(dir, FILE_NAME);
+
+  function defaultZones() {
+    const id = core.localZoneId();
+    return [{ id: core.isValidZone(id) ? id : "UTC", label: core.labelFor(id) }];
+  }
+
+  // Keeps only valid, unique entries, capped at MAX_ZONES. Logs what it drops.
+  function sanitize(list) {
+    const seen = new Set();
+    const out = [];
+    for (const entry of Array.isArray(list) ? list : []) {
+      const id = entry && entry.id;
+      if (!core.isValidZone(id)) {
+        logger(`Dropped invalid zone id: ${JSON.stringify(id)}`);
+        continue;
+      }
+      if (seen.has(id)) continue;
+      if (out.length >= core.MAX_ZONES) {
+        logger(`Dropped zone beyond the ${core.MAX_ZONES}-zone cap: ${id}`);
+        continue;
+      }
+      seen.add(id);
+      out.push({ id, label: core.labelFor(id) });
+    }
+    return out;
+  }
+
+  function loadZones() {
+    let raw;
+    try {
+      raw = fs.readFileSync(filePath, "utf8");
+    } catch (err) {
+      if (err.code !== "ENOENT") logger(`Could not read ${FILE_NAME}: ${err.message}`);
+      return { version: core.DATA_VERSION, zones: defaultZones() };
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (_err) {
+      // Keep the broken file for inspection, then start fresh.
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const backup = path.join(dir, `zones.corrupt-${stamp}.json`);
+      try {
+        fs.renameSync(filePath, backup);
+        logger(`zones.json was corrupt; moved to ${backup}`);
+      } catch (renameErr) {
+        logger(`zones.json was corrupt and could not be moved: ${renameErr.message}`);
+      }
+      return { version: core.DATA_VERSION, zones: defaultZones() };
+    }
+
+    const zones = sanitize(parsed && parsed.zones);
+    return {
+      version: core.DATA_VERSION,
+      zones: zones.length > 0 ? zones : defaultZones(),
+    };
+  }
+
+  // payload: { version, zones }. Returns { ok: true } or { ok: false, error }.
+  function saveZones(payload) {
+    if (!payload || typeof payload !== "object" || !Array.isArray(payload.zones)) {
+      return { ok: false, error: "Invalid data." };
+    }
+    const data = JSON.stringify(
+      { version: core.DATA_VERSION, zones: sanitize(payload.zones) },
+      null,
+      2
+    );
+    const tmp = `${filePath}.tmp`;
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(tmp, data, "utf8");
+      fs.renameSync(tmp, filePath); // atomic replace on the same volume
+      return { ok: true };
+    } catch (err) {
+      logger(`Save failed: ${err.message}`);
+      return { ok: false, error: "Could not save your clocks." };
+    }
+  }
+
+  return { loadZones, saveZones, filePath };
+}
+
+module.exports = { createStorage, FILE_NAME };
