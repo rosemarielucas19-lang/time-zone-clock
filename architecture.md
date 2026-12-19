@@ -210,6 +210,11 @@ The main process validates the payload again before writing. It does not trust t
 - When it is ready, the app asks "Restart now / Later". Otherwise the update installs when the app quits.
 - User data (`zones.json`) is kept; it is not deleted on uninstall.
 
+**Hosting**
+- Source and releases: https://github.com/rosemarielucas19-lang/time-zone-clock (public).
+- Download link for the installer: https://github.com/rosemarielucas19-lang/time-zone-clock/releases/latest
+- Updates are read from `build.publish` in `package.json` (GitHub provider), so no login is needed on user PCs.
+
 **Open items for this workflow**
-- `build.publish.url` is a placeholder and must be set to the real update location before the first release.
+- Releases are built on the VPS with Wine. To publish: `GH_TOKEN="$(gh auth token)" npx electron-builder --win nsis --x64 --publish always`. If the metadata or blockmap upload fails, upload those files to the release manually.
 - Without a code-signing certificate, Windows SmartScreen shows a warning on first run. Signing needs a paid certificate.
