@@ -1,6 +1,6 @@
 {
   "name": "time-zone-clock",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Desktop widget showing the current time in several time zones.",
   "main": "main/main.js",
   "private": true,

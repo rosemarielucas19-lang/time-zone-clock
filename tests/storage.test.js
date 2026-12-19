@@ -101,3 +101,21 @@ describe("window position storage", () => {
     expect(storage.loadZones().zones.map((z) => z.id)).toEqual(["Asia/Tokyo"]);
   });
 });
+
+describe("settings storage", () => {
+  it("returns defaults when nothing is saved", () => {
+    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Shift+W", visible: true });
+  });
+  it("saves and reloads hotkey and visibility", () => {
+    expect(storage.saveSettings({ hotkey: "Control+Alt+T", visible: false })).toEqual({ ok: true });
+    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Alt+T", visible: false });
+  });
+  it("falls back to defaults for invalid saved values", () => {
+    fs.writeFileSync(path.join(dir, "settings.json"), JSON.stringify({ hotkey: "bad", visible: "yes" }));
+    expect(storage.loadSettings()).toEqual({ hotkey: "Control+Shift+W", visible: true });
+  });
+  it("refuses to save an invalid hotkey and stores the default instead", () => {
+    storage.saveSettings({ hotkey: "nope", visible: true });
+    expect(storage.loadSettings().hotkey).toBe("Control+Shift+W");
+  });
+});

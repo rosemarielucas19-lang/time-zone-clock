@@ -11,6 +11,7 @@
     <header class="topbar">
       <h1>Time Zones</h1>
       <div class="top-actions">
+        <button id="settings-btn" type="button" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
         <button id="help-btn" type="button" class="icon-btn" title="Help" aria-label="Help">?</button>
         <button id="add-btn" type="button" class="icon-btn" title="Add zone" aria-label="Add zone">+</button>
         <button id="close-btn" type="button" class="icon-btn" title="Close" aria-label="Close">×</button>
@@ -36,15 +37,46 @@
     </form>
   </dialog>
 
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-form">
+      <h2 id="settings-title">Settings</h2>
+
+      <fieldset class="setting">
+        <legend>Widget</legend>
+        <label class="choice"><input type="radio" name="visibility" value="show" /> Show</label>
+        <label class="choice"><input type="radio" name="visibility" value="hidden" /> Hidden</label>
+        <p class="hint">When hidden, press the shortcut below to show it again.</p>
+      </fieldset>
+
+      <div class="setting">
+        <span class="setting-title">Show / hide shortcut</span>
+        <div class="hotkey-row">
+          <kbd id="hotkey-value">Ctrl+Shift+W</kbd>
+          <button type="button" id="hotkey-change">Change</button>
+          <button type="button" id="hotkey-reset">Reset</button>
+        </div>
+        <p id="hotkey-hint" class="hint" hidden></p>
+      </div>
+
+      <p id="settings-msg" class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="settings-close">Close</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="help-dialog" aria-labelledby="help-title">
     <div class="dialog-form">
       <h2 id="help-title">Time Zone Clock</h2>
       <p class="help-version">Version <span id="app-version">…</span></p>
+      <p class="help-version">Screenshot protection: <span id="app-protection">…</span></p>
       <ul class="help-list">
         <li>Drag the widget anywhere on the screen to move it.</li>
         <li>+ adds a city, region or country. Type “Japan” to see its cities.</li>
         <li>× next to a clock removes it. The × in the header closes the app.</li>
         <li>Up to 20 clocks, shown in 24-hour time.</li>
+        <li>⚙ Settings: show or hide the widget, and change its shortcut (default Ctrl+Shift+W).</li>
+        <li>The tray icon (near the clock) also shows or hides the widget.</li>
       </ul>
       <div class="dialog-actions">
         <button type="button" id="help-close">Close</button>

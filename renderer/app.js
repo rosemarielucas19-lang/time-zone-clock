@@ -14,6 +14,128 @@
   const helpDialog = document.getElementById("help-dialog");
   const helpClose = document.getElementById("help-close");
   const versionEl = document.getElementById("app-version");
+  const settingsBtn = document.getElementById("settings-btn");
+  const settingsDialog = document.getElementById("settings-dialog");
+  const settingsClose = document.getElementById("settings-close");
+  const hotkeyValue = document.getElementById("hotkey-value");
+  const hotkeyChange = document.getElementById("hotkey-change");
+  const hotkeyReset = document.getElementById("hotkey-reset");
+  const hotkeyHint = document.getElementById("hotkey-hint");
+  const settingsMsg = document.getElementById("settings-msg");
+
+  // Settings: show/hidden, and the show/hide shortcut (user can record a new one).
+  function setupSettings() {
+    let defaultHotkey = "Control+Shift+W";
+    let recording = false;
+    const MODIFIER_KEYS = ["Control", "Shift", "Alt", "Meta"];
+
+    const showMsg = (text) => {
+      settingsMsg.textContent = text || "";
+      settingsMsg.hidden = !text;
+    };
+    const showHint = (text) => {
+      hotkeyHint.textContent = text || "";
+      hotkeyHint.hidden = !text;
+    };
+    const displayHotkey = (acc) => {
+      hotkeyValue.textContent = acc.replace("Control", "Ctrl").replace("Super", "Win");
+    };
+
+    // Builds an Electron accelerator such as "Control+Shift+W" from a key press.
+    function accelFromEvent(e) {
+      const mods = [];
+      if (e.ctrlKey) mods.push("Control");
+      if (e.shiftKey) mods.push("Shift");
+      if (e.altKey) mods.push("Alt");
+      if (e.metaKey) mods.push("Super");
+      let key = e.key;
+      if (key.length === 1) key = key.toUpperCase();
+      else if (key.startsWith("Arrow")) key = key.slice(5);
+      return mods.length ? [...mods, key].join("+") : null;
+    }
+
+    async function stopRecording() {
+      recording = false;
+      hotkeyChange.textContent = "Change";
+      showHint("");
+      document.removeEventListener("keydown", onKey, true);
+      await window.api.resumeHotkey();
+    }
+
+    async function onKey(e) {
+      if (!recording) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (MODIFIER_KEYS.includes(e.key)) return; // wait for the real key
+      const plain = !e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey;
+      if (e.key === "Escape" && plain) {
+        await stopRecording();
+        return;
+      }
+      const acc = accelFromEvent(e);
+      if (!acc) {
+        showHint("Hold Ctrl, Shift or Alt together with a key.");
+        return;
+      }
+      const res = await window.api.setHotkey(acc);
+      if (res.ok) {
+        displayHotkey(acc);
+        showMsg("");
+      } else {
+        showMsg(res.error);
+      }
+      await stopRecording();
+    }
+
+    async function loadState() {
+      const s = await window.api.getSettings();
+      defaultHotkey = s.defaultHotkey;
+      displayHotkey(s.hotkey);
+      const choice = document.querySelector(`input[name="visibility"][value="${s.visible ? "show" : "hidden"}"]`);
+      if (choice) choice.checked = true;
+    }
+
+    settingsBtn.addEventListener("click", async () => {
+      await loadState();
+      showMsg("");
+      if (!settingsDialog.open) settingsDialog.showModal();
+    });
+
+    document.querySelectorAll('input[name="visibility"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (radio.checked) window.api.setVisible(radio.value === "show");
+      });
+    });
+
+    hotkeyChange.addEventListener("click", async () => {
+      if (recording) {
+        await stopRecording();
+        return;
+      }
+      recording = true;
+      showMsg("");
+      hotkeyChange.textContent = "Cancel";
+      showHint("Press the new shortcut, e.g. Ctrl+Alt+T. Esc cancels.");
+      await window.api.suspendHotkey(); // so the old shortcut does not fire while recording
+      document.addEventListener("keydown", onKey, true);
+    });
+
+    hotkeyReset.addEventListener("click", async () => {
+      if (recording) await stopRecording();
+      const res = await window.api.setHotkey(defaultHotkey);
+      if (res.ok) {
+        displayHotkey(defaultHotkey);
+        showMsg("");
+      } else {
+        showMsg(res.error);
+      }
+    });
+
+    settingsClose.addEventListener("click", () => settingsDialog.close());
+    settingsDialog.addEventListener("close", () => {
+      if (recording) stopRecording();
+    });
+  }
 
   // Drag a clock card up or down to reorder the list. The card follows the pointer
   // and drops into the new place when the mouse is released.
@@ -154,6 +276,10 @@
 
     helpBtn.addEventListener("click", async () => {
       versionEl.textContent = await window.api.version();
+      const protectedNow = await window.api.protection();
+      document.getElementById("app-protection").textContent = protectedNow
+        ? "on (Windows should exclude this window from screenshots)"
+        : "off (not supported on this system)";
       if (!helpDialog.open) helpDialog.showModal();
     });
     helpClose.addEventListener("click", () => helpDialog.close());
@@ -165,6 +291,7 @@
       }
     });
 
+    setupSettings();
     setupDrag();
     setupCardReorder(store);
     startTicker(view);

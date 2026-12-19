@@ -271,3 +271,11 @@ The main process validates the payload again before writing. It does not trust t
 - The window is set to content protection (`setContentProtection(true)`), which asks Windows to exclude it from screenshots and screen-capture tools. This works on Windows 10 version 2004 and later. It does not stop a camera pointed at the screen.
 - Text in the widget cannot be selected by dragging. The search box still allows selecting text.
 - Verified here: dragging across clock text selected nothing. Content protection cannot be checked on Linux (Electron reports it as off), so it still needs a test on Windows.
+
+## 19. Version 1.6.0: settings, show/hide shortcut, tray icon, screenshot check
+
+- Settings (⚙): Widget Show / Hidden, and the show/hide shortcut (default Ctrl+Shift+W). The shortcut can be changed by pressing a new combination; Esc cancels. Invalid or already-used shortcuts are refused and the old one stays.
+- Settings are saved in `settings.json` in the app data folder and restored on start. If the widget was hidden, it starts hidden.
+- A tray icon shows and hides the widget, so a hidden widget can always be brought back.
+- Screenshot protection is re-applied every time the window is shown. The help dialog shows whether it is on.
+- Open: screenshot protection could not be tested on Windows from this machine. If the widget still appears in captures while the help dialog says "on", the capture tool ignores the flag, or the Windows version is older than 2004.

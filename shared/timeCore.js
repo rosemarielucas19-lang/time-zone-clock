@@ -110,7 +110,25 @@
     return { time, date, offset };
   }
 
+  // Keyboard shortcut for showing and hiding the widget (Electron accelerator syntax).
+  const DEFAULT_HOTKEY = "Control+Shift+W";
+  const MODIFIERS = ["Control", "Shift", "Alt", "Super"];
+  const KEY_RE = /^([A-Z0-9]|F([1-9]|1[0-9]|2[0-4])|Up|Down|Left|Right)$/;
+
+  // True for "Control+Shift+W" style strings: at least one modifier, no repeats,
+  // and a single key from letters, digits, F1-F24 or arrows.
+  function isValidHotkey(acc) {
+    if (typeof acc !== "string") return false;
+    const parts = acc.split("+");
+    const key = parts.pop();
+    if (parts.length === 0 || !KEY_RE.test(key)) return false;
+    const mods = new Set(parts);
+    return mods.size === parts.length && parts.every((m) => MODIFIERS.includes(m));
+  }
+
   return {
+    DEFAULT_HOTKEY,
+    isValidHotkey,
     MAX_ZONES,
     DATA_VERSION,
     isValidZone,

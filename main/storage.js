@@ -119,7 +119,51 @@ function createStorage(dir, log) {
     }
   }
 
-  return { loadZones, saveZones, loadWindow, saveWindow, filePath };
+  // Settings: { hotkey, visible }. Missing or invalid values fall back to defaults.
+  const SETTINGS_FILE = "settings.json";
+
+  function defaultSettings() {
+    return { hotkey: core.DEFAULT_HOTKEY, visible: true };
+  }
+
+  function loadSettings() {
+    try {
+      const s = JSON.parse(fs.readFileSync(path.join(dir, SETTINGS_FILE), "utf8"));
+      return {
+        hotkey: core.isValidHotkey(s.hotkey) ? s.hotkey : core.DEFAULT_HOTKEY,
+        visible: typeof s.visible === "boolean" ? s.visible : true,
+      };
+    } catch (_err) {
+      return defaultSettings();
+    }
+  }
+
+  function saveSettings(settings) {
+    const clean = {
+      hotkey: core.isValidHotkey(settings && settings.hotkey) ? settings.hotkey : core.DEFAULT_HOTKEY,
+      visible: !!(settings && settings.visible),
+    };
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const tmp = path.join(dir, `${SETTINGS_FILE}.tmp`);
+      fs.writeFileSync(tmp, JSON.stringify(clean, null, 2), "utf8");
+      fs.renameSync(tmp, path.join(dir, SETTINGS_FILE));
+      return { ok: true };
+    } catch (err) {
+      logger(`Settings save failed: ${err.message}`);
+      return { ok: false, error: "Could not save settings." };
+    }
+  }
+
+  return {
+    loadZones,
+    saveZones,
+    loadWindow,
+    saveWindow,
+    loadSettings,
+    saveSettings,
+    filePath,
+  };
 }
 
 module.exports = { createStorage, FILE_NAME };

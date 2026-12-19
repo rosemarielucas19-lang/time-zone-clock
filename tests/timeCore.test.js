@@ -96,3 +96,22 @@ describe("searchZones", () => {
     expect(core.searchZones("NEW YORK", ids)).toEqual(["America/New_York"]);
   });
 });
+
+describe("isValidHotkey", () => {
+  it("accepts the default and common shortcuts", () => {
+    expect(core.isValidHotkey("Control+Shift+W")).toBe(true);
+    expect(core.isValidHotkey("Control+Alt+T")).toBe(true);
+    expect(core.isValidHotkey("Alt+F4")).toBe(true);
+    expect(core.isValidHotkey("Shift+Up")).toBe(true);
+    expect(core.DEFAULT_HOTKEY).toBe("Control+Shift+W");
+  });
+  it("rejects shortcuts without a modifier, bad keys or repeated modifiers", () => {
+    expect(core.isValidHotkey("W")).toBe(false);
+    expect(core.isValidHotkey("Control+w")).toBe(false);
+    expect(core.isValidHotkey("Control+Shift+Escape")).toBe(false);
+    expect(core.isValidHotkey("Control+Control+W")).toBe(false);
+    expect(core.isValidHotkey("Banana+W")).toBe(false);
+    expect(core.isValidHotkey("")).toBe(false);
+    expect(core.isValidHotkey(null)).toBe(false);
+  });
+});

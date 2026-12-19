@@ -1,13 +1,16 @@
-// Electron main process: the desktop widget window and all file access.
-const { app, BrowserWindow, ipcMain, screen } = require("electron");
+// Electron main process: the desktop widget window, shortcut, tray and all file access.
+const { app, BrowserWindow, ipcMain, screen, globalShortcut, Tray, Menu } = require("electron");
 const path = require("path");
 const { setupAutoUpdate } = require("./updater.js");
 const { createStorage } = require("./storage.js");
+const core = require("../shared/timeCore.js");
 
 const DEFAULT_BOUNDS = { width: 260, height: 380 };
 
 let storage = null;
 let win = null;
+let tray = null;
+let settings = { hotkey: core.DEFAULT_HOTKEY, visible: true };
 let boundsTimer = null;
 let dragState = null; // window position and cursor position when a drag began
 
@@ -33,6 +36,79 @@ function saveBoundsSoon() {
   }, 500);
 }
 
+// ----- Show / hide -----
+
+function showWidget() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+  settings.visible = true;
+  storage.saveSettings(settings);
+}
+
+function hideWidget() {
+  if (!win || win.isDestroyed()) return;
+  win.hide();
+  settings.visible = false;
+  storage.saveSettings(settings);
+}
+
+function toggleWidget() {
+  if (win && !win.isDestroyed() && win.isVisible()) hideWidget();
+  else showWidget();
+}
+
+// ----- Shortcut -----
+
+// Registers the saved shortcut. Returns false if another program owns it.
+function registerCurrentHotkey() {
+  globalShortcut.unregisterAll();
+  return globalShortcut.register(settings.hotkey, toggleWidget);
+}
+
+// Tries a new shortcut; keeps the old one if the new one cannot be used.
+function changeHotkey(acc) {
+  if (!core.isValidHotkey(acc)) {
+    return { ok: false, error: "Use Ctrl, Shift or Alt with a letter, digit, F-key or arrow." };
+  }
+  globalShortcut.unregisterAll();
+  if (!globalShortcut.register(acc, toggleWidget)) {
+    registerCurrentHotkey();
+    return { ok: false, error: "That shortcut is already used by another program." };
+  }
+  settings.hotkey = acc;
+  storage.saveSettings(settings);
+  return { ok: true };
+}
+
+// ----- Tray icon (so the widget can always be shown again) -----
+
+async function setupTray() {
+  try {
+    const icon = await app.getFileIcon(process.execPath, { size: "small" });
+    tray = new Tray(icon);
+    tray.setToolTip("Time Zone Clock");
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: "Show widget", click: showWidget },
+        { label: "Hide widget", click: hideWidget },
+        { type: "separator" },
+        { label: "Quit", click: () => app.quit() },
+      ])
+    );
+    tray.on("click", toggleWidget);
+  } catch (err) {
+    console.error(`[tray] ${err.message}`);
+  }
+}
+
+// ----- Window -----
+
+function applyContentProtection() {
+  if (win && !win.isDestroyed()) win.setContentProtection(true);
+}
+
 function createWindow() {
   const bounds = usableBounds();
   win = new BrowserWindow({
@@ -55,8 +131,13 @@ function createWindow() {
     },
   });
   // Keep the widget out of screenshots and screen-capture tools (Windows 10 2004+).
-  win.setContentProtection(true);
-  win.once("ready-to-show", () => win.show());
+  // Re-applied on every show, because the flag is tied to the native window.
+  applyContentProtection();
+  win.on("show", applyContentProtection);
+  win.once("ready-to-show", () => {
+    applyContentProtection();
+    if (settings.visible) win.show();
+  });
   win.on("move", saveBoundsSoon);
   win.on("resize", saveBoundsSoon);
   win.on("closed", () => {
@@ -65,28 +146,41 @@ function createWindow() {
   win.loadFile(path.join(__dirname, "..", "renderer", "index.html"));
 }
 
-// Only one copy of the widget runs; a second launch brings the first to the front.
+// Only one copy of the widget runs; a second launch shows the first one.
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    if (win && !win.isDestroyed()) {
-      if (win.isMinimized()) win.restore();
-      win.show();
-      win.focus();
-    }
-  });
+  app.on("second-instance", showWidget);
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     storage = createStorage(app.getPath("userData"), (msg) =>
       console.error(`[storage] ${msg}`)
     );
+    settings = storage.loadSettings();
 
     ipcMain.handle("zones:load", () => storage.loadZones());
     ipcMain.handle("zones:save", (_event, payload) => storage.saveZones(payload));
     ipcMain.handle("app:quit", () => app.quit());
     ipcMain.handle("app:version", () => app.getVersion());
+    ipcMain.handle("app:protection", () =>
+      !!(win && !win.isDestroyed() && win.isContentProtected())
+    );
+
+    ipcMain.handle("settings:get", () => ({
+      hotkey: settings.hotkey,
+      visible: settings.visible,
+      defaultHotkey: core.DEFAULT_HOTKEY,
+    }));
+    ipcMain.handle("settings:setVisible", (_event, visible) => {
+      if (visible) showWidget();
+      else hideWidget();
+      return { ok: true };
+    });
+    ipcMain.handle("settings:setHotkey", (_event, acc) => changeHotkey(acc));
+    // While the user records a new shortcut, the old one must not fire.
+    ipcMain.handle("hotkey:suspend", () => globalShortcut.unregisterAll());
+    ipcMain.handle("hotkey:resume", () => registerCurrentHotkey());
 
     // Dragging: the page reports pointer activity; the window follows the cursor.
     ipcMain.on("drag:start", () => {
@@ -109,12 +203,16 @@ if (!gotLock) {
     });
 
     createWindow();
+    registerCurrentHotkey();
+    await setupTray();
     setupAutoUpdate((msg) => console.log(`[update] ${msg}`));
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
   });
 }
+
+app.on("will-quit", () => globalShortcut.unregisterAll());
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
