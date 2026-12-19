@@ -54,6 +54,8 @@ function createWindow() {
       sandbox: true,
     },
   });
+  // Keep the widget out of screenshots and screen-capture tools (Windows 10 2004+).
+  win.setContentProtection(true);
   win.once("ready-to-show", () => win.show());
   win.on("move", saveBoundsSoon);
   win.on("resize", saveBoundsSoon);

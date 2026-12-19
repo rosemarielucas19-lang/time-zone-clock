@@ -158,6 +158,13 @@
     });
     helpClose.addEventListener("click", () => helpDialog.close());
 
+    // Belt and braces: block text selection everywhere except the search box.
+    document.addEventListener("selectstart", (e) => {
+      if (!(e.target instanceof Element && e.target.closest("input, textarea"))) {
+        e.preventDefault();
+      }
+    });
+
     setupDrag();
     setupCardReorder(store);
     startTicker(view);

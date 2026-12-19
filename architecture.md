@@ -265,3 +265,9 @@ The main process validates the payload again before writing. It does not trust t
 - Store: `setOrder(ids)` applies a new order and notifies subscribers once; unknown ids are ignored.
 - This replaces the v1 decision "reordering: not in v1" (section 12).
 - Verified under a virtual display with real mouse input: Tokyo dragged below Paris, and the window did not move.
+
+## 18. Version 1.5.0: hidden from screenshots, no text selection
+
+- The window is set to content protection (`setContentProtection(true)`), which asks Windows to exclude it from screenshots and screen-capture tools. This works on Windows 10 version 2004 and later. It does not stop a camera pointed at the screen.
+- Text in the widget cannot be selected by dragging. The search box still allows selecting text.
+- Verified here: dragging across clock text selected nothing. Content protection cannot be checked on Linux (Electron reports it as off), so it still needs a test on Windows.

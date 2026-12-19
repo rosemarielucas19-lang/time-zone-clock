@@ -36,6 +36,19 @@ body {
   overflow: hidden;
 }
 
+/* Text in the widget cannot be selected by dragging; the search box still can. */
+.widget,
+.widget * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+dialog input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* Dragging is handled in app.js, so the whole widget can be moved by the mouse. */
 .topbar {
   display: flex;
