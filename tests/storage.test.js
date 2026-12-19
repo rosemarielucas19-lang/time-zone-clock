@@ -78,3 +78,26 @@ describe("storage", () => {
     expect(storage.loadZones().zones).toHaveLength(20);
   });
 });
+
+describe("window position storage", () => {
+  it("returns null when nothing is saved", () => {
+    expect(storage.loadWindow()).toBeNull();
+  });
+
+  it("saves and reloads bounds", () => {
+    const b = { x: 100, y: 200, width: 260, height: 380 };
+    expect(storage.saveWindow(b)).toEqual({ ok: true });
+    expect(storage.loadWindow()).toEqual(b);
+  });
+
+  it("rejects non-numeric bounds", () => {
+    expect(storage.saveWindow({ x: "a", y: 1, width: 2, height: 3 }).ok).toBe(false);
+    expect(storage.loadWindow()).toBeNull();
+  });
+
+  it("does not disturb zones.json when saving the window", () => {
+    storage.saveZones({ version: 1, zones: [{ id: "Asia/Tokyo" }] });
+    storage.saveWindow({ x: 1, y: 2, width: 260, height: 380 });
+    expect(storage.loadZones().zones.map((z) => z.id)).toEqual(["Asia/Tokyo"]);
+  });
+});

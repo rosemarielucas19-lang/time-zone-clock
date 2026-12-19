@@ -1,7 +1,7 @@
 {
   "name": "time-zone-clock",
-  "version": "1.0.0",
-  "description": "Desktop clock showing the current time in several time zones.",
+  "version": "1.1.0",
+  "description": "Desktop widget showing the current time in several time zones.",
   "main": "main/main.js",
   "private": true,
   "scripts": {
@@ -45,7 +45,10 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "deleteAppDataOnUninstall": false
-    }
+    },
+    "electronLanguages": [
+      "en-US"
+    ]
   },
   "devDependencies": {
     "electron": "^45.8.2",

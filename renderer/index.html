@@ -7,16 +7,21 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <h1>Time Zone Clock</h1>
-    <button id="add-btn" type="button">+ Add zone</button>
-  </header>
+  <div class="widget">
+    <header class="topbar">
+      <h1>Time Zones</h1>
+      <div class="top-actions">
+        <button id="add-btn" type="button" class="icon-btn" title="Add zone" aria-label="Add zone">+</button>
+        <button id="close-btn" type="button" class="icon-btn" title="Close" aria-label="Close">×</button>
+      </div>
+    </header>
 
-  <main id="clock-grid" class="grid" aria-label="Clocks"></main>
+    <main id="clock-grid" class="list" aria-label="Clocks"></main>
 
-  <p id="empty-msg" class="empty" hidden>No clocks yet. Click “Add zone” to start.</p>
+    <p id="empty-msg" class="empty" hidden>No clocks yet. Click + to add a time zone.</p>
 
-  <div id="toast" class="toast" role="status" hidden></div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </div>
 
   <dialog id="add-dialog" aria-labelledby="add-title">
     <form method="dialog" class="dialog-form" id="add-form">

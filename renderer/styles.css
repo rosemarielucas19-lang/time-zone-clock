@@ -15,27 +15,48 @@
   box-sizing: border-box;
 }
 
+/* Transparent window: only the widget panel is painted. */
+html,
 body {
   margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
+  height: 100%;
+  background: transparent;
   color: var(--text);
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
 }
 
+.widget {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* The header is the drag handle; its buttons are not. */
 .topbar {
+  -webkit-app-region: drag;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 8px 10px 8px 14px;
   border-bottom: 1px solid var(--border);
+  user-select: none;
 }
 
 .topbar h1 {
-  font-size: 18px;
+  font-size: 14px;
   margin: 0;
   font-weight: 600;
+}
+
+.top-actions {
+  -webkit-app-region: no-drag;
+  display: flex;
+  gap: 4px;
 }
 
 button {
@@ -44,7 +65,7 @@ button {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 8px 14px;
+  padding: 6px 12px;
   cursor: pointer;
 }
 
@@ -64,35 +85,52 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
 #add-btn {
-  border-color: var(--accent);
   color: var(--accent);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-  padding: 16px 20px;
+#close-btn:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+/* Clocks are stacked vertically, one per row, scrolling when there are many. */
+.list {
   flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
 }
 
 .card {
+  flex: none;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 16px;
+  border-radius: 8px;
+  padding: 8px 10px;
 }
 
 .card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .card-label {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   margin: 0;
   overflow: hidden;
@@ -101,45 +139,49 @@ button:disabled {
 }
 
 .card-remove {
-  padding: 0 8px;
-  line-height: 1.4;
-  font-size: 16px;
+  padding: 0 6px;
+  line-height: 1.2;
+  font-size: 15px;
   color: var(--muted);
+  background: transparent;
+  border: none;
 }
 
 .card-remove:hover:not(:disabled) {
   color: var(--danger);
+  background: transparent;
 }
 
 .card-time {
   display: block;
-  font-size: 32px;
+  font-size: 26px;
   font-variant-numeric: tabular-nums;
-  margin: 8px 0 4px;
+  margin: 2px 0 0;
 }
 
 .card-date,
 .card-offset {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .empty {
   color: var(--muted);
   text-align: center;
-  padding: 40px 20px;
+  font-size: 13px;
+  padding: 24px 16px;
 }
 
 .toast {
-  position: fixed;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
   background: var(--danger);
   color: #1b0b0b;
-  padding: 10px 16px;
+  padding: 8px 12px;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 dialog {
@@ -148,7 +190,7 @@ dialog {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0;
-  width: min(440px, 92vw);
+  width: min(300px, 92vw);
 }
 
 dialog::backdrop {
@@ -159,18 +201,18 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 18px;
+  padding: 14px;
   margin: 0;
 }
 
 .dialog-form h2 {
-  font-size: 16px;
+  font-size: 15px;
   margin: 0;
 }
 
 .dialog-form input[type="search"] {
   font: inherit;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -181,7 +223,7 @@ dialog::backdrop {
   list-style: none;
   margin: 0;
   padding: 0;
-  height: 260px;
+  height: 200px;
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -189,8 +231,8 @@ dialog::backdrop {
 
 .zone-option,
 .zone-empty {
-  padding: 7px 10px;
-  font-size: 14px;
+  padding: 6px 10px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -206,7 +248,7 @@ dialog::backdrop {
 
 .dialog-error {
   color: var(--danger);
-  font-size: 13px;
+  font-size: 12px;
   margin: 0;
 }
 

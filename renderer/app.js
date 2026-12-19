@@ -3,6 +3,7 @@
   const grid = document.getElementById("clock-grid");
   const emptyMsg = document.getElementById("empty-msg");
   const addBtn = document.getElementById("add-btn");
+  const closeBtn = document.getElementById("close-btn");
   const toast = document.getElementById("toast");
   const dialogEl = document.getElementById("add-dialog");
   const input = document.getElementById("zone-search");
@@ -69,6 +70,7 @@
 
     addBtn.addEventListener("click", () => dialog.open());
     cancelBtn.addEventListener("click", () => dialog.close());
+    closeBtn.addEventListener("click", () => window.api.quit());
 
     startTicker(view);
   }

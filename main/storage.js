@@ -90,7 +90,36 @@ function createStorage(dir, log) {
     }
   }
 
-  return { loadZones, saveZones, filePath };
+  // Window position is kept in its own file so it never touches the zone data.
+  const WINDOW_FILE = "window.json";
+
+  // Returns { x, y, width, height } or null when nothing valid is saved.
+  function loadWindow() {
+    try {
+      const b = JSON.parse(fs.readFileSync(path.join(dir, WINDOW_FILE), "utf8"));
+      const ok = ["x", "y", "width", "height"].every((k) => Number.isFinite(b[k]));
+      return ok ? { x: b.x, y: b.y, width: b.width, height: b.height } : null;
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function saveWindow(bounds) {
+    const ok = ["x", "y", "width", "height"].every((k) => Number.isFinite(bounds && bounds[k]));
+    if (!ok) return { ok: false, error: "Invalid window bounds." };
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const tmp = path.join(dir, `${WINDOW_FILE}.tmp`);
+      fs.writeFileSync(tmp, JSON.stringify(bounds), "utf8");
+      fs.renameSync(tmp, path.join(dir, WINDOW_FILE));
+      return { ok: true };
+    } catch (err) {
+      logger(`Window save failed: ${err.message}`);
+      return { ok: false, error: "Could not save window position." };
+    }
+  }
+
+  return { loadZones, saveZones, loadWindow, saveWindow, filePath };
 }
 
 module.exports = { createStorage, FILE_NAME };
