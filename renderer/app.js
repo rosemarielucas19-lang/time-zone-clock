@@ -10,6 +10,34 @@
   const list = document.getElementById("zone-list");
   const dialogError = document.getElementById("dialog-error");
   const cancelBtn = document.getElementById("dialog-cancel");
+  const helpBtn = document.getElementById("help-btn");
+  const helpDialog = document.getElementById("help-dialog");
+  const helpClose = document.getElementById("help-close");
+  const versionEl = document.getElementById("app-version");
+
+  // Drag the widget by any part that is not a button, the dialogs, or the
+  // scrolling list itself (so its scrollbar keeps working).
+  function setupDrag() {
+    const widget = document.querySelector(".widget");
+    let dragging = false;
+    widget.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest("button, input, dialog") || e.target === grid) return;
+      dragging = true;
+      widget.setPointerCapture(e.pointerId);
+      window.api.dragStart();
+    });
+    widget.addEventListener("pointermove", () => {
+      if (dragging) window.api.dragMove();
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      window.api.dragEnd();
+    };
+    widget.addEventListener("pointerup", end);
+    widget.addEventListener("pointercancel", end);
+  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -72,6 +100,13 @@
     cancelBtn.addEventListener("click", () => dialog.close());
     closeBtn.addEventListener("click", () => window.api.quit());
 
+    helpBtn.addEventListener("click", async () => {
+      versionEl.textContent = await window.api.version();
+      if (!helpDialog.open) helpDialog.showModal();
+    });
+    helpClose.addEventListener("click", () => helpDialog.close());
+
+    setupDrag();
     startTicker(view);
   }
 

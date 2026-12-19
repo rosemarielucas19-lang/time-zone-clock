@@ -36,9 +36,8 @@ body {
   overflow: hidden;
 }
 
-/* The header is the drag handle; its buttons are not. */
+/* Dragging is handled in app.js, so the whole widget can be moved by the mouse. */
 .topbar {
-  -webkit-app-region: drag;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -54,7 +53,6 @@ body {
 }
 
 .top-actions {
-  -webkit-app-region: no-drag;
   display: flex;
   gap: 4px;
 }
@@ -282,4 +280,17 @@ dialog::backdrop {
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
+}
+
+.help-version {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.help-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
 }

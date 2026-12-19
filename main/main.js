@@ -9,6 +9,7 @@ const DEFAULT_BOUNDS = { width: 260, height: 380 };
 let storage = null;
 let win = null;
 let boundsTimer = null;
+let dragState = null; // window position and cursor position when a drag began
 
 // Use the saved position only if it is still on a connected screen.
 function usableBounds() {
@@ -83,6 +84,27 @@ if (!gotLock) {
     ipcMain.handle("zones:load", () => storage.loadZones());
     ipcMain.handle("zones:save", (_event, payload) => storage.saveZones(payload));
     ipcMain.handle("app:quit", () => app.quit());
+    ipcMain.handle("app:version", () => app.getVersion());
+
+    // Dragging: the page reports pointer activity; the window follows the cursor.
+    ipcMain.on("drag:start", () => {
+      if (!win || win.isDestroyed()) return;
+      const [x, y] = win.getPosition();
+      const cursor = screen.getCursorScreenPoint();
+      dragState = { x, y, cx: cursor.x, cy: cursor.y };
+    });
+    ipcMain.on("drag:move", () => {
+      if (!dragState || !win || win.isDestroyed()) return;
+      const cursor = screen.getCursorScreenPoint();
+      win.setPosition(
+        Math.round(dragState.x + cursor.x - dragState.cx),
+        Math.round(dragState.y + cursor.y - dragState.cy)
+      );
+    });
+    ipcMain.on("drag:end", () => {
+      dragState = null;
+      saveBoundsSoon();
+    });
 
     createWindow();
     setupAutoUpdate((msg) => console.log(`[update] ${msg}`));

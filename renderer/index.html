@@ -11,6 +11,7 @@
     <header class="topbar">
       <h1>Time Zones</h1>
       <div class="top-actions">
+        <button id="help-btn" type="button" class="icon-btn" title="Help" aria-label="Help">?</button>
         <button id="add-btn" type="button" class="icon-btn" title="Add zone" aria-label="Add zone">+</button>
         <button id="close-btn" type="button" class="icon-btn" title="Close" aria-label="Close">×</button>
       </div>
@@ -33,6 +34,22 @@
         <button type="button" id="dialog-cancel">Cancel</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-form">
+      <h2 id="help-title">Time Zone Clock</h2>
+      <p class="help-version">Version <span id="app-version">…</span></p>
+      <ul class="help-list">
+        <li>Drag the widget anywhere on the screen to move it.</li>
+        <li>+ adds a city, region or country. Type “Japan” to see its cities.</li>
+        <li>× next to a clock removes it. The × in the header closes the app.</li>
+        <li>Up to 20 clocks, shown in 24-hour time.</li>
+      </ul>
+      <div class="dialog-actions">
+        <button type="button" id="help-close">Close</button>
+      </div>
+    </div>
   </dialog>
 
   <!-- Classic scripts, loaded in order. Shared logic first. -->
