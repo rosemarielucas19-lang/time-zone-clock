@@ -61,6 +61,25 @@
       return removed;
     }
 
+    // Reorders the list to match ids (a list of zone ids). Unknown ids are ignored;
+    // zones missing from ids keep their relative order at the end.
+    function setOrder(ids) {
+      const byId = new Map(zones.map((z) => [z.id, z]));
+      const next = [];
+      for (const id of ids || []) {
+        if (byId.has(id) && !next.includes(byId.get(id))) next.push(byId.get(id));
+      }
+      zones.forEach((z) => {
+        if (!next.includes(z)) next.push(z);
+      });
+      const changed = next.some((z, i) => z !== zones[i]);
+      if (changed) {
+        zones = next;
+        notify();
+      }
+      return changed;
+    }
+
     function subscribe(fn) {
       listeners.push(fn);
       return function unsubscribe() {
@@ -75,7 +94,7 @@
 
     setInitial(opts.initial);
 
-    return { getZones, setInitial, add, remove, subscribe, isFull, max };
+    return { getZones, setInitial, add, remove, setOrder, subscribe, isFull, max };
   }
 
   return { createZoneStore };

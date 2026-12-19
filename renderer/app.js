@@ -15,14 +15,66 @@
   const helpClose = document.getElementById("help-close");
   const versionEl = document.getElementById("app-version");
 
-  // Drag the widget by any part that is not a button, the dialogs, or the
-  // scrolling list itself (so its scrollbar keeps working).
+  // Drag a clock card up or down to reorder the list. The card follows the pointer
+  // and drops into the new place when the mouse is released.
+  function setupCardReorder(store) {
+    let card = null;
+    let startY = 0;
+    let active = false;
+    let pointerId = null;
+
+    grid.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const c = e.target.closest(".card");
+      if (!c || e.target.closest("button")) return;
+      e.stopPropagation(); // a card drag must not move the whole window
+      card = c;
+      startY = e.clientY;
+      active = false;
+      pointerId = e.pointerId;
+    });
+
+    grid.addEventListener("pointermove", (e) => {
+      if (!card || e.pointerId !== pointerId) return;
+      if (!active) {
+        if (Math.abs(e.clientY - startY) < 4) return; // small movement is a click
+        active = true;
+        grid.setPointerCapture(pointerId);
+        card.classList.add("dragging");
+      }
+      const others = [...grid.querySelectorAll(".card")].filter((x) => x !== card);
+      const before = others.find((s) => {
+        const r = s.getBoundingClientRect();
+        return e.clientY < r.top + r.height / 2;
+      });
+      if (before) {
+        if (card.nextElementSibling !== before) grid.insertBefore(card, before);
+      } else if (grid.lastElementChild !== card) {
+        grid.appendChild(card);
+      }
+    });
+
+    const finish = () => {
+      if (!card) return;
+      const wasActive = active;
+      card.classList.remove("dragging");
+      const order = [...grid.querySelectorAll(".card")].map((el) => el.dataset.id);
+      card = null;
+      active = false;
+      if (wasActive) store.setOrder(order);
+    };
+    grid.addEventListener("pointerup", finish);
+    grid.addEventListener("pointercancel", finish);
+  }
+
+  // Drag the widget by its header and empty areas. Buttons, dialogs, clock cards
+  // and the scrolling list itself are excluded.
   function setupDrag() {
     const widget = document.querySelector(".widget");
     let dragging = false;
     widget.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
-      if (e.target.closest("button, input, dialog") || e.target === grid) return;
+      if (e.target.closest("button, input, dialog, .card") || e.target === grid) return;
       dragging = true;
       widget.setPointerCapture(e.pointerId);
       window.api.dragStart();
@@ -107,6 +159,7 @@
     helpClose.addEventListener("click", () => helpDialog.close());
 
     setupDrag();
+    setupCardReorder(store);
     startTicker(view);
   }
 

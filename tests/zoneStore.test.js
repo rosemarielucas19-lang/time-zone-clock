@@ -67,3 +67,30 @@ describe("zoneStore", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 });
+
+describe("zoneStore.setOrder", () => {
+  const ids = (store) => store.getZones().map((z) => z.id);
+
+  it("reorders the zones and notifies once", () => {
+    const store = createZoneStore({ initial: [{ id: "Asia/Tokyo" }, { id: "Europe/Paris" }, { id: "UTC" }] });
+    const spy = vi.fn();
+    store.subscribe(spy);
+    expect(store.setOrder(["UTC", "Asia/Tokyo", "Europe/Paris"])).toBe(true);
+    expect(ids(store)).toEqual(["UTC", "Asia/Tokyo", "Europe/Paris"]);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing when the order is unchanged", () => {
+    const store = createZoneStore({ initial: [{ id: "Asia/Tokyo" }, { id: "Europe/Paris" }] });
+    const spy = vi.fn();
+    store.subscribe(spy);
+    expect(store.setOrder(["Asia/Tokyo", "Europe/Paris"])).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("ignores unknown ids and keeps zones missing from the list", () => {
+    const store = createZoneStore({ initial: [{ id: "Asia/Tokyo" }, { id: "Europe/Paris" }, { id: "UTC" }] });
+    store.setOrder(["Mars/Olympus", "UTC"]);
+    expect(ids(store)).toEqual(["UTC", "Asia/Tokyo", "Europe/Paris"]);
+  });
+});

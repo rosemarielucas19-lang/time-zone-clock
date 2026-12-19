@@ -257,3 +257,11 @@ The main process validates the payload again before writing. It does not trust t
 - Dragging is handled in the app (pointer events sent to the main process), not with Electron's drag region. This keeps clicks and scrolling working.
 - A help button (?) opens a dialog that shows the app version (read from package.json) and short usage notes.
 - Verified under a virtual display with real mouse input: dragging moved the window by exactly the mouse distance, and the help dialog showed the version.
+
+## 17. Version 1.4.0: reorder clocks by dragging
+
+- Drag a clock card up or down to change its place in the list. The card follows the mouse; the new order is saved when the mouse is released.
+- Dragging a card does not move the window. The window still moves when dragging the header or empty space.
+- Store: `setOrder(ids)` applies a new order and notifies subscribers once; unknown ids are ignored.
+- This replaces the v1 decision "reordering: not in v1" (section 12).
+- Verified under a virtual display with real mouse input: Tokyo dragged below Paris, and the window did not move.

@@ -8,6 +8,7 @@ var ClockView = (function () {
     function buildCard(zone) {
       const el = document.createElement("article");
       el.className = "card";
+      el.dataset.id = zone.id;
 
       const top = document.createElement("div");
       top.className = "card-top";
